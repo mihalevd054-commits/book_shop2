@@ -1,0 +1,20 @@
+{% extends 'shop/base.html' %}
+{% block content %}
+<div class="section-title">🏢 Писательства</div>
+<div class="product-grid">
+    {% for pub in publishers %}
+        <div class="product-card" onclick="window.location.href='{% url 'publisher_games' pub.id %}'">
+            <div class="product-img" style="background: {% cycle '#8B5A2B' '#D4A373' '#B8860B' '#A0522D' '#CD853F' '#BC8F8F' '#DEB887' '#D2B48C' %}; font-size: 4rem;">
+                {% cycle '📚' '📖' '🔖' '📕' '📘' '📙' '📗' '📓' %}
+            </div>
+            <div class="product-info">
+                <div class="product-name">{{ pub.name }}</div>
+                <div class="product-desc">{{ pub.country|default:"🌍 Страна не указана" }}</div>
+                <div class="product-meta">
+                    <span>📅 {{ pub.founded_year|default:"—" }}</span>
+                </div>
+            </div>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,290 @@
+<!-- shop/templates/shop/base.html -->
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Книжный мир{% endblock %}</title>
+    
+    <!-- Шрифты для книжного стиля -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
+    
+    <script>
+        (function() {
+            const theme = localStorage.getItem('theme');
+            if (theme === 'light') {
+                document.documentElement.classList.add('light-theme');
+            }
+        })();
+    </script>
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #1E3A5F;        /* тёмно-синий (классический книжный) */
+            --primary-dark: #0F2C46;
+            --accent: #D4AF37;         /* золотой */
+            --accent2: #C49A2A;
+            --bg: #F9F6F0;             /* цвет слоновой кости */
+            --bg2: #EFE9DE;
+            --bg3: #E3D9C8;
+            --text: #2C2C2C;
+            --text-dim: #5A4A3A;
+            --success: #2C8C5A;
+            --danger: #B5651E;
+            --card-bg: #FFFFFF;
+            --radius: 12px;
+            --shadow: 0 8px 20px rgba(0,0,0,0.05);
+        }
+        html.light-theme {
+            --primary: #2E86AB;
+            --primary-dark: #1E5A73;
+            --accent: #F3B33D;
+            --accent2: #E09D1A;
+            --bg: #ffffff;
+            --bg2: #f7f7f7;
+            --bg3: #e9ecef;
+            --card-bg: #ffffff;
+            --text: #1a2a3a;
+            --text-dim: #5c6b73;
+            --shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+        body {
+            font-family: 'Open Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            transition: background 0.3s, color 0.3s;
+        }
+        .container { max-width: 1400px; margin: 0 auto; padding: 0 2rem; }
+        header {
+            position: sticky; top: 0; z-index: 1000;
+            background: rgba(30,58,95,0.95);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(212,175,55,0.3);
+            padding: 0 2rem;
+        }
+        html.light-theme header {
+            background: rgba(255,255,255,0.95);
+            border-bottom: 1px solid rgba(46,134,171,0.3);
+        }
+        .header-inner {
+            max-width: 1400px; margin: 0 auto;
+            display: flex; align-items: center; justify-content: space-between;
+            height: 70px;
+        }
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            font-family: 'Playfair Display', serif;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+        }
+        nav { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+        nav a, nav button {
+            background: transparent; color: var(--text-dim);
+            padding: 0.5rem 1rem; border-radius: 40px;
+            font-size: 0.95rem; transition: all 0.3s;
+            text-decoration: none; font-family: 'Open Sans', sans-serif;
+            cursor: pointer;
+            border: none;
+        }
+        nav a:hover, nav button:hover {
+            color: var(--accent); background: rgba(212,175,55,0.1);
+        }
+        .cart-btn {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark)) !important;
+            color: #fff !important;
+            padding: 0.5rem 1.2rem !important;
+        }
+        .theme-toggle {
+            background: var(--bg3);
+            border: none;
+            border-radius: 40px;
+            padding: 0.3rem 0.8rem;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .theme-toggle:hover {
+            background: var(--primary);
+            transform: scale(1.05);
+            color: white;
+        }
+        .hero {
+            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
+            padding: 4rem 2rem;
+            text-align: center;
+            border-radius: 48px;
+            margin: 1rem 0 2rem;
+            color: white;
+        }
+        .hero h1 { 
+            font-size: 2.5rem; 
+            font-family: 'Playfair Display', serif;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+        .hero-btn {
+            display: inline-block;
+            background: var(--accent);
+            color: #2C2C2C;
+            padding: 0.75rem 2rem;
+            border-radius: 40px;
+            font-size: 1rem;
+            text-decoration: none;
+            font-weight: 600;
+            transition: transform 0.2s;
+        }
+        .hero-btn:hover {
+            transform: scale(1.02);
+            background: var(--accent2);
+        }
+        .filters { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 1.5rem 0; }
+        .filter-btn, .search-box {
+            padding: 0.5rem 1rem; border-radius: 40px; background: var(--bg3);
+            border: 1px solid rgba(30,58,95,0.3); color: var(--text);
+            font-family: 'Open Sans', sans-serif;
+        }
+        .filter-btn.active, .filter-btn:hover {
+            background: var(--primary);
+            border-color: var(--accent);
+            color: white;
+        }
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+        .product-card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            overflow: hidden;
+            transition: all 0.3s;
+            border: 1px solid rgba(30,58,95,0.15);
+            cursor: pointer;
+        }
+        .product-card:hover {
+            transform: translateY(-6px);
+            box-shadow: var(--shadow);
+        }
+        .product-img {
+            height: 220px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            background: var(--bg3);
+        }
+        .product-info { padding: 1.2rem; }
+        .product-name { font-size: 1.2rem; font-weight: 700; font-family: 'Playfair Display', serif; margin-bottom: 0.5rem; }
+        .product-desc { font-size: 0.85rem; color: var(--text-dim); margin-bottom: 0.5rem; }
+        .product-meta { display: flex; gap: 1rem; font-size: 0.8rem; color: var(--text-dim); margin-bottom: 0.5rem; }
+        .product-footer { display: flex; justify-content: space-between; align-items: center; }
+        .product-price { font-size: 1.3rem; font-weight: 700; color: var(--accent2); }
+        .btn-cart {
+            padding: 0.4rem 1rem;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: #fff;
+            border-radius: 40px;
+            border: none;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+        .btn-cart:hover {
+            transform: scale(1.02);
+        }
+        .pagination { display: flex; justify-content: center; gap: 0.5rem; margin: 2rem 0; }
+        .pagination a, .pagination span {
+            padding: 0.4rem 0.8rem; background: var(--bg3); border-radius: 8px;
+            text-decoration: none; color: inherit;
+        }
+        .pagination a:hover { background: var(--primary); color: white; }
+        footer {
+            background: var(--bg2); padding: 2rem; text-align: center; margin-top: 3rem;
+            border-top: 1px solid rgba(30,58,95,0.2);
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-inner">
+            <div class="logo" onclick="window.location.href='{% url 'home' %}'">
+                <span>📖</span> Книжная Лавка
+            </div>
+            <nav>
+                <a href="{% url 'home' %}">🏠 Каталог</a>
+                <a href="{% url 'publisher_list' %}">✍️ Писатели</a>
+                {% if user.is_authenticated %}
+                    <span>{{ user.username }}</span>
+                    <form action="{% url 'logout' %}" method="post" style="display: inline;">
+                        {% csrf_token %}
+                        <button type="submit" style="background:transparent; color:var(--danger); border:1px solid var(--danger); border-radius:30px;">Выйти</button>
+                    </form>
+                {% else %}
+                    <a href="{% url 'login' %}">Войти</a>
+                    <a href="{% url 'register' %}">Регистрация</a>
+                {% endif %}
+                <a href="{% url 'cart_detail' %}" class="cart-btn">🛒 Корзина</a>
+                <button id="theme-toggle" class="theme-toggle">🌙</button>
+            </nav>
+        </div>
+    </header>
+
+    {% if request.resolver_match.url_name == 'home' %}
+    <div class="hero">
+        <h1>📚 Добро пожаловать в Книжную Лавку</h1>
+        <p>Лучшие произведения мировой литературы — от классики до современности</p>
+        <a href="{% url 'home' %}" class="hero-btn">Смотреть каталог</a>
+    </div>
+    {% endif %}
+
+    <main class="container">
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <footer>
+        <p>© 2026 Книжная Лавка — для тех, кто любит читать</p>
+    </footer>
+
+    <script>
+        const toggleBtn = document.getElementById('theme-toggle');
+        const root = document.documentElement;
+
+        function updateButtonIcon() {
+            const isLight = root.classList.contains('light-theme');
+            toggleBtn.textContent = isLight ? '☀️' : '🌙';
+        }
+
+        toggleBtn.addEventListener('click', () => {
+            root.classList.toggle('light-theme');
+            localStorage.setItem('theme', root.classList.contains('light-theme') ? 'light' : 'dark');
+            updateButtonIcon();
+        });
+        updateButtonIcon();
+    </script>
+    <script>
+        document.querySelectorAll('.add-to-cart').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                e.preventDefault();
+                const slug = this.dataset.slug;
+                fetch(`/cart/add/${slug}/`, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]')?.value || '',
+                    },
+                });
+            });
+        });
+    </script>
+</body>
+</html>
